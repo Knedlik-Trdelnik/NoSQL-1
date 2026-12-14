@@ -56,6 +56,10 @@ public class BookingService {
         applicantEmb.setId(currentUser.getId());
         applicantEmb.setUsername(currentUser.getUsername());
 
+        if (inputBid.getName() == null || inputBid.getName().isBlank()) {
+            inputBid.setName("Заявка от " + currentUser.getUsername());
+        }
+
         if (inputBid.getTags() == null || inputBid.getTags().isEmpty()) {
             inputBid.setTags(List.of("nosql", "spring", "auditorium"));
         }

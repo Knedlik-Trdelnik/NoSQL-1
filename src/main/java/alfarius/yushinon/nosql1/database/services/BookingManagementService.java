@@ -24,7 +24,7 @@ public class BookingManagementService {
     private final UserRepository userRepository;
     private final LogService logService;
 
-    @Transactional(transactionManager = "transactionManager")
+   // @Transactional(transactionManager = "transactionManager")
     public void updateBidAndRule(String bidId, String newStatus, String newRuleName) {
         // надо тут обновить связанные сущности иначе будет ошибка в бД
         ProcessingRule rule = ruleRepository.findAll().stream().findFirst().orElse(new ProcessingRule());

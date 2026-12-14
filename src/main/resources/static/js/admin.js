@@ -190,12 +190,16 @@ function fetchBookings() {
 }
 
 function updateStatus(id, newStatus) {
-    request(`${SERVICE_URL}/bookings/${encodeURIComponent(id)}/status?status=${encodeURIComponent(newStatus)}`, { method: 'PUT' })
+    // Указываем имя правила (например, дефолтное или введенное пользователем)
+    const ruleName = 'auto_rule_' + newStatus.toLowerCase();
+
+    const url = `${SERVICE_URL}/bookings/${encodeURIComponent(id)}/with-rule?status=${encodeURIComponent(newStatus)}&ruleName=${encodeURIComponent(ruleName)}`;
+
+    request(url, { method: 'PUT' })
         .then(() => {
-            showNotification(`Статус заявки #${id} обновлён`);
+            showNotification(`Статус и правило заявки #${id} успешно обновлены`);
             fetchBookings();
 
-            // Если на странице есть функция загрузки слотов — вызываем её
             if (typeof loadAvailableSlots === 'function') {
                 loadAvailableSlots();
             }
