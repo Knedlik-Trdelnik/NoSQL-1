@@ -37,6 +37,9 @@ public class BookingService {
     @Autowired
     private LogService logService;
 
+    @Autowired
+    private GraphProjectionService graphProjectionService;
+
     private User getCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         String username = (principal instanceof UserDetails userDetails) ? userDetails.getUsername() : principal.toString();
@@ -69,6 +72,7 @@ public class BookingService {
         inputBid.setStatus("PENDING");
 
         Bid savedBid = bidRepository.save(inputBid);
+        syncGraphSafely(savedBid);
 
         // TTL на 5 минут
         String cartKey = "cart:bid:" + savedBid.getId();
@@ -126,6 +130,7 @@ public class BookingService {
             bid.setStatus("APPROVED");
             bid.setUpdatedAt(LocalDateTime.now());
             bidRepository.save(bid);
+            syncGraphSafely(bid);
             redisTemplate.delete(cartKey);
             logAction = Actions.BOOKING_REQUEST_APPROVED;
         } else if ("REJECTED".equalsIgnoreCase(newStatus)) {
@@ -133,6 +138,7 @@ public class BookingService {
             bid.setStatus("REJECTED");
             bid.setUpdatedAt(LocalDateTime.now());
             bidRepository.save(bid);
+            syncGraphSafely(bid);
             redisTemplate.delete(cartKey);
             logAction = Actions.BOOKING_REQUEST_REJECTED;
         }
@@ -148,5 +154,14 @@ public class BookingService {
     public boolean isSlotAvailable(Long classroomId, Long timeWindowId) {
         String bookedKey = "booked:classroom:" + classroomId + ":slot:" + timeWindowId;
         return !Boolean.TRUE.equals(redisTemplate.hasKey(bookedKey));
+    }
+
+    public void syncGraphSafely(Bid bid) {
+        try {
+            graphProjectionService.syncBid(bid);
+        } catch (RuntimeException ex) {
+            // Neo4j is a rebuildable projection; its outage must not break CRUD in primary stores.
+            System.err.println("Neo4j projection sync failed for bid " + bid.getId() + ": " + ex.getMessage());
+        }
     }
 }

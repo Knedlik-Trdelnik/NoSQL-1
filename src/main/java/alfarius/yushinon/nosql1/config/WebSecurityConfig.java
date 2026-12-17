@@ -36,6 +36,9 @@ public class WebSecurityConfig {
                                 "/index.html",
                                 "/user.html",
                                 "/403.html",
+                                "/graph.html",
+                                "/css/graph.css",
+                                "/js/graph.js",
                                 "/js/**",
                                 "/css/**",
                                 "/login",
@@ -48,6 +51,8 @@ public class WebSecurityConfig {
                                 "/api/analytics/explain"
                         ).permitAll()
                         .requestMatchers("/api/logout").authenticated()
+                .requestMatchers("/api/graph/common-neighbors", "/api/graph/similarity", "/api/graph/rebuild").hasRole("ADMIN")
+                .requestMatchers("/api/graph/**").authenticated()
                         .requestMatchers("/admin.html").permitAll() // <- -- -- Я В РОТ ЕБАЛ СВИНЕЙ
                         .requestMatchers(
                                 "/admin.html",

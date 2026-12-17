@@ -11,6 +11,8 @@ import alfarius.yushinon.nosql1.entity.mongo.ProcessingRule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.time.LocalDateTime;
 
@@ -23,8 +25,10 @@ public class BookingManagementService {
     private final BookingService bookingService;
     private final UserRepository userRepository;
     private final LogService logService;
+    private final StringRedisTemplate redisTemplate;
 
    // @Transactional(transactionManager = "transactionManager")
+    @CacheEvict(value = {"all_bookings", "user_bookings", "available_slots"}, allEntries = true)
     public void updateBidAndRule(String bidId, String newStatus, String newRuleName) {
         // надо тут обновить связанные сущности иначе будет ошибка в бД
         ProcessingRule rule = ruleRepository.findAll().stream().findFirst().orElse(new ProcessingRule());
@@ -38,6 +42,12 @@ public class BookingManagementService {
         bid.setUpdatedAt(LocalDateTime.now());
 
         bidRepository.save(bid);
+        String normalizedStatus = newStatus.toUpperCase();
+        if ("APPROVED".equals(normalizedStatus) || "REJECTED".equals(normalizedStatus)) {
+            redisTemplate.opsForValue().set("status:bid:" + bidId, normalizedStatus);
+            redisTemplate.delete("cart:bid:" + bidId);
+        }
+        bookingService.syncGraphSafely(bid);
 
 
         Actions logAction = "APPROVED".equalsIgnoreCase(newStatus)
