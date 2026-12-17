@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Граф данных — UniReserve</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/graph.css">
+</head>
+<body class="graph-page">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar graph-topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">U</span><span>Uni<span>Reserve</span></span></a>
+    <nav class="main-nav" aria-label="Основная навигация"><a href="index.html">Главная</a><a href="user.html">Клиент</a><a href="admin.html">Администрирование</a><a class="active" href="graph.html">Граф данных</a></nav>
+    <button class="login-mini" id="logout">Выйти</button>
+  </header>
+  <main class="graph-main">
+    <section class="graph-intro panel"><div><p class="section-label">NEO4J · GRAPH EXPLORER</p><h1>Связи системы</h1><p>Заявки, пользователи, аудитории и теги в одном графе.</p></div><div class="graph-buttons"><button id="reload" class="btn-refresh">Обновить ↻</button><button id="reset-view" class="btn-refresh">Вписать граф ⤢</button></div></section>
+    <section class="graph-workspace panel" id="workspace">
+      <div class="graph-topline"><span id="counts">Подключение к Neo4j…</span><span class="graph-help">Потяни вершину · фон — панорама · колесо — масштаб</span></div>
+      <svg id="graph" class="graph-svg" role="img" aria-label="Интерактивный граф Neo4j" preserveAspectRatio="none">
+        <defs><filter id="nodeGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <g id="viewport"><g id="edge-layer"></g><g id="node-layer"></g></g>
+      </svg>
+      <div id="graph-state" class="graph-state">Загружаем проекцию из Neo4j…</div>
+      <div class="graph-legend"><span><i class="user"></i>Пользователи</span><span><i class="booking"></i>Заявки</span><span><i class="classroom"></i>Аудитории</span><span><i class="slot"></i>Слоты</span><span><i class="tag"></i>Теги</span></div>
+      <aside id="details" class="node-card" aria-live="polite"><button id="close-details" class="close-details" aria-label="Закрыть">×</button><p class="section-label">ВЕРШИНА ГРАФА</p><div id="details-content"><div class="details-placeholder"><span>✧</span><h2>Выбери вершину</h2><p>Нажми на узел, чтобы увидеть его свойства и связи.</p></div></div></aside>
+    </section>
+  </main>
+  <div id="toast" class="graph-toast" role="status"></div>
+  <script src="js/graph.js"></script>
+</body>
+</html>
